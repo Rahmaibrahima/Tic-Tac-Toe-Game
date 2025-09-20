@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #include <iostream>
 #include <vector>
 
@@ -359,9 +358,43 @@ public:
 
 int main()
 {
-	Game game;
+		Game game;
+		bool playAgain = true;
+		while (playAgain) {
+			int mode = game.showMenu();
 
-	game.showMenu();
-	return 0;
+			switch (mode) {
+			case 1:
+				game.setupPVP();
+				break;
+			case 2:
+				game.setupPVC(Easy);
+				break;
+			case 3:
+				game.setupPVC(Hard);
+				break;
+			case 4:
+				cout << "Goodbye!" << endl;
+				return 0;
+			default:
+				cout << "Invalid choice. Please try again." << endl;
+				continue;
+			}
+			game.start();
+			game.displayResult();
+			string again;
+			cout << " Do you want to play again ? (yes or no )" << endl;
+			cin >> again;
+			if (again != "yes") {
+				playAgain = false;
+				game.reset();
+				cout << "see you next time" << endl;
+			}
+			else {
+				cout << "____start a new game____" << endl;
+				game.reset(); // loop will show the menue again 
+			}
+		}
+
+		return 0;
 }
->>>>>>> d9ea14d5858be7cf02ed35d21a59a62eeaa4a1d0
