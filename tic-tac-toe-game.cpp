@@ -164,7 +164,7 @@ public:
 	{
 		//Initialize player
 	}
-	virtual void getMove(int& row, int& col) = 0; //pure virtual function
+	virtual void getMove(Board& board, int& row, int& col) = 0; //pure virtual function
 	
 	string getName()const
 	{
