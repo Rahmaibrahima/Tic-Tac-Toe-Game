@@ -164,10 +164,8 @@ public:
 	{
 		//Initialize player
 	}
-	virtual void getMove(int& row, int& col) = 0
-	{
-		// Abstract method to be implemented by derived classes
-	}
+	virtual void getMove(int& row, int& col) = 0; //pure virtual function
+	
 	string getName()const
 	{
 		//Return Name
@@ -192,25 +190,73 @@ public:
 	{
 		//Initialize AIPlayer
 	}
-	void getMove(int& row, int& col)
+	void getMove(Board& board, int& row, int& col)
 	{
+		//main move logic
 		//Determine AI Move
+		if (difficulty == Easy) {
+			getRandomMove(board,row, col);
+		}
+		else {
+			getBestMove(board,row, col);
+		}
 	}
 	void setDifficulty(Difficulty d)
 	{
 		//Change AI Difficulty
+		difficulty = d;
 	}
 	void getRandomMove(const Board& board, int& row, int& col)const
 	{
 		//Select Random valid move 
+		//easy mode select a random valid move
+		int b_size = board.getSize();
+		vector<pair<int, int>> emptyCells;
+		for (int i = 0; i < b_size; i++) {
+			for (int j = 0; j < b_size; j++) {
+				if (board.getCell(i, j) == ' ') {
+					emptyCells.push_back({ i,j });
+				}
+			}
+		}
+		if (!emptyCells.empty()) {
+			int index = rand() % emptyCells.size();
+			row = emptyCells[index].first;
+			col = emptyCells[index].second;
+		}
 	}
-	void getBestMove(Board& board, int& row, int& col)const
+	void getBestMove(Board& board, int& row, int& col) const
 	{
 		//Find Optimal move
+		int bestScore = -1000; // initialize to very low value so, any valid move will be higher
+		int bestRow = -1;
+		int bestCol = -1;
+		int b_size = board.getSize();
+		for (int i = 0; i < b_size; i++) {
+			for (int j = 0; j < b_size; j++) {
+				if (board.getCell(i, j) == ' ') {
+					Board tempBoard = board;
+                    tempBoard.makeMove(i, j, getSymbol());
+                    int score = evaluateBoard(tempBoard);
+					if (score > bestScore) {
+						bestScore = score;
+						bestRow = i;
+						bestCol = j;
+					}
+				}
+			}
+		}
+		row = bestRow;
+		col = bestCol;
 	}
-	int evaluateBoard(const Board& board)const
+	int evaluateBoard(const Board& board) const
 	{
 		//Evaluate board state
+		if (board.checkWin(getSymbol())) { return +1; }
+		char opponent = (getSymbol() == 'X') ? 'O' : 'X';
+		if (board.checkWin(opponent)) { return -1; }
+		if (board.isFull()) { return 0; }
+		return 0;
 	}
 };
 
