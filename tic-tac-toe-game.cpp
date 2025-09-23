@@ -163,20 +163,23 @@ public:
 	Player(const string& name, char symbol)
 	{
 		//Initialize player
+		PName = name;
+		PSymbol = symbol;
 	}
 	virtual void getMove(Board& board, int& row, int& col) = 0; //pure virtual function
 	
 	string getName()const
 	{
-		//Return Name
+		return PName;
 	}
 	char getSymbol()const
 	{
-		//Return Symbol
+		return PSymbol;
 	}
 	void setName(const string& name)
 	{
 		//Update Player Name
+		PName =name
 	}
 	virtual ~Player() = default;
 };
@@ -264,14 +267,53 @@ class Game
 {
 private:
 	Board board;
+	Player* player1;
+	Player* player2;
+	Player* currentPlayer;
+	AIPlayer* aiPlayer;
+	bool isPVP;
+	bool gameOver;
 public:
-	Game() : board(3)
-	{
-		//Initialzes game
-	}
+	Game() : board(3), player1(nullptr), player2(nullptr), currentPlayer(nullptr), aiPlayer(nullptr), isPVP(true), gameOver(false) {}
+
+	
 	void start()
 	{
 		//Main game entry point
+		gameOver = false;
+		while (!gameOver)
+		{
+			board.display();
+			cout << currentPlayer->getName() << "'s turn (" << currentPlayer->getSymbol() << ")" << endl;
+
+			int row, col;
+			if (isPVP || currentPlayer == player1)
+			{
+				handleHumanMove(*currentPlayer);
+			}
+			else
+			{
+				handleAIMove(*aiPlayer);
+			}
+
+
+			if (board.checkWin(currentPlayer->getSymbol()))
+			{
+				board.display();
+				cout << currentPlayer->getName() << " wins!" << endl;
+				gameOver = true;
+			}
+			else if (board.isFull())
+			{
+				board.display();
+				cout << "It's a draw!" << endl;
+				gameOver = true;
+			}
+			else
+			{
+				switchPlayer();
+			}
+		}
 	}
 	int showMenu()
 	{
@@ -291,14 +333,39 @@ public:
 	void setupPVP()
 	{
 		//Configure player vs player mode
+		string name1, name2;
+		cout << "Enter name for Player 1 (X): ";
+		cin >> name1;
+		cout << "Enter name for Player 2 (O): ";
+		cin >> name2;
+
+		player1 = new HumanPlayer(name1, 'X');
+		player2 = new HumanPlayer(name2, 'O');
+		currentPlayer = player1;
+		isPVP = true;
 	}
 	void setupPVC(Difficulty difficulty)
 	{
 		//Configure player vs computer mode
+		string name;
+		cout << "Enter your name (X): ";
+		cin >> name;
+
+		player1 = new HumanPlayer(name, 'X');
+		aiPlayer = new AIPlayer("Computer", 'O', difficulty);
+		player2 = aiPlayer;
+		currentPlayer = player1;
+		isPVP = false;
 	}
 	void switchPlayer()
 	{
 		//Alternate current Player
+		if (currentPlayer == player1) {
+			currentPlayer = player2;
+		}
+		else {
+			currentPlayer = player1;
+		}
 	}
 	void handleHumanMove(Player& player)
 	{
