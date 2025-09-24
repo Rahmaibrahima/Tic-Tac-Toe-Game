@@ -179,9 +179,30 @@ public:
 	void setName(const string& name)
 	{
 		//Update Player Name
-		PName =name
+		PName = name;
 	}
 	virtual ~Player() = default;
+};
+
+class HumanPlayer : public Player
+{
+public:
+    HumanPlayer(const string& name, char symbol) : Player(name, symbol) {}
+
+    void getMove(Board& board, int& row, int& col) override
+    {
+        bool validMove = false;
+        while (!validMove) {
+            cout << "Enter row and column: ";
+            cin >> row >> col;
+            row -= 1;
+            col -= 1;
+            validMove = board.makeMove(row, col, getSymbol());
+            if (!validMove) {
+                cout << "Invalid move. Try again." << endl;
+            }
+        }
+    }
 };
 
 class AIPlayer : public Player
@@ -370,22 +391,55 @@ public:
 	void handleHumanMove(Player& player)
 	{
 		//Processes human player input
+		int row, col;
+		bool validMove = false;
+		while (!validMove) {
+			cout << "enter row & column" << endl;
+			cin >> row >> col;
+			row -= 1;
+			col -= 1;
+			validMove = board.makeMove(row, col, player.getSymbol());
+			if (!validMove) {
+				cout << "Invalid move. " << endl;
+			}
+		}
 	}
 	void handleAIMove(AIPlayer& aiPlayer)
 	{
 		//Excute AI move
+		int row, col;
+		aiPlayer.getMove(board, row, col);
+		board.makeMove(row, col, aiPlayer.getSymbol());
+		cout << "computer placed at :" << row + 1 << " : " << col + 1 << endl;
 	}
 	bool checkGameEnd()
 	{
 		//Checks win conditions
+		if (board.checkWin(currentPlayer->getSymbol())) {
+			gameOver = true;
+			return true;
+		}
+		if (board.isFull()) {
+			gameOver = true;
+			return true;
+		}
+		return false;
 	}
 	void displayResult()
 	{
 		//Shows game outcome message
+		if (board.checkWin(player1->getSymbol())) {
+			cout << player1->getName() << " wins " << endl;
+		}
+		else if (board.isFull()) {
+			cout << "A draw!" << endl;
+		}
 	}
 	void reset()
 	{
 		//Prepares game for new round 
+		board.reset();
+		gameOver = false;
 	}
 };
 
@@ -414,13 +468,12 @@ int main()
 			continue;
 		}
 		game.start();
-		game.displayResult();
+		//game.displayResult();
 		string again;
 		cout << " Do you want to play again ? (yes or no )" << endl;
 		cin >> again;
 		if (again != "yes") {
 			playAgain = false;
-			game.reset();
 			cout << "see you next time" << endl;
 		}
 		else {
